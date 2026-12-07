@@ -1,337 +1,259 @@
-# 🚗 Vehicule Rental Management System
+# Vehicle Rental Management Platform 🚗
 
-[![My Skills](https://skillicons.dev/icons?i=py,docker,spring,elasticsearch,git,github,postgres,postman,angular,bootstrap,css,html,idea,npm)](https://skillicons.dev)
+[![Angular](https://img.shields.io/badge/Angular-21-DD0031?logo=angular&logoColor=white)](https://angular.dev/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![Python](https://img.shields.io/badge/Python-FastAPI-3776AB?logo=python&logoColor=white)](https://python.org/)
+[![Keycloak](https://img.shields.io/badge/Identity-Keycloak-4D4D4D?logo=keycloak&logoColor=white)](https://www.keycloak.org/)
 
-> A full-stack, multi-tenant vehicule rental platform — secure, scalable, and production-ready.
+[![My Skills](https://skillicons.dev/icons?i=java,spring,angular,ts,python,fastapi,postgres,mongodb,elasticsearch,kafka,docker,keycloak,git,github)](https://skillicons.dev)
 
-
-## 🌟 Overview
-
-The **Vehicule Rental Management System** is a comprehensive full-stack solution for managing vehicule rentals, repairs, subscriptions, and user roles in a multi-tenant environment.
-
-| Layer | Tech | Purpose |
-|---|---|---|
-| **Backend** | Spring Boot 3.3.4 + Java 21 | REST API, business logic, auth |
-| **Frontend** | Angular 21 + TypeScript | User interfaces for all roles |
-| **Auth** | Keycloak 25.0.0 | OAuth2 / JWT / SSO |
-| **Database** | PostgreSQL 17 | Persistent data storage |
-| **Search** | Elasticsearch 8.19.8 | Session tracking & analytics |
-| **Container** | Docker + Docker Compose | Deployment orchestration |
-
-### Who is it for?
-- 🏢 **Vehicule rental businesses** looking to streamline operations
-- 👨‍💻 **Developers** building scalable rental management systems
-- 🚀 **Startups** needing a complete full-stack mobility platform
+A multi-application vehicle rental management system combining a role-aware Angular frontend, Spring Boot APIs, identity management, Python analytics/ML services, and an event-driven infrastructure. The repository includes rental operations, account synchronization, budget tracking, event analytics, vehicle suggestions, repair estimation and login-risk analysis.
 
 ---
 
-## ✨ Key Features
+## ✨ Platform Features
 
-### 🔑 Authentication & Security
-- **OAuth2 with Keycloak** for secure user management and SSO
-- **Role-based access control** — Admin, Supplier, Repairer, Client
-- **JWT token conversion** for enhanced API security
-- **CORS configuration** for flexible frontend integration
+### Rental Operations
+- Vehicle inventory and category management.
+- Rental and booking workflows.
+- Subscription and customer-facing operations.
+- Repair tickets and maintenance workflows.
+- Separate portals for administrators, suppliers, repairers and clients.
+- REST API documentation through SpringDoc / OpenAPI.
 
-### 🚗 Vehicule Management
-- **Comprehensive vehicule inventory** with categories and status tracking
-- **Booking & rental system** with flexible periods and tracking
-- **Subscription plans** for clients with customizable tiers
-- **Multi-location support** for global operations
+### Identity & Security
+- Keycloak-based OpenID Connect / OAuth2 authentication.
+- JWT resource-server validation in Spring Boot.
+- Role-aware access for Admin, Supplier, Repairer and Client.
+- Dedicated account service for account operations.
+- Session-related data and login analytics stored in Elasticsearch.
 
-### 🔧 Repair & Maintenance
-- **Ticketing system** for repair requests and tracking
-- **Status updates** with real-time repair progression
-- **Multi-repairer support** for distributed maintenance teams
-- **Demand management** for incoming repair requests
+### Analytics & AI
+- Budget history API backed by Kafka event consumption.
+- Event-driven rental analytics indexed in Elasticsearch.
+- Vehicle recommendations based on budget and vehicle attributes.
+- Vehicle catalogue matching using text similarity.
+- Repair task and shop-time estimation from a maintenance dataset.
+- Password-strength classification.
+- Suspicious-login classification.
 
-### 🏢 Multi-Tenant Architecture
-- **Admin dashboard** — users, locations, system configurations
-- **Supplier portal** — vehicule inventory and category management
-- **Repairer portal** — maintenance operations and ticket handling
-- **Client portal** — booking, subscriptions, and repair tracking
+## 🧠 Python Services
 
-### 📊 Analytics & Monitoring
-- **User session tracking** via Elasticsearch integration
-- **GeoIP integration** for location-based analytics
-- **Data visualization** with charts and business insights
-- **Full API documentation** via Swagger / OpenAPI
-
----
-
-## 🛠️ Full Tech Stack
-
-### 📦 Backend — `vehicule-rental-backend`
-
-[![My Skills](https://skillicons.dev/icons?i=java,spring,postgres,docker,elasticsearch,github)](https://skillicons.dev)
-
-| Category | Technology | Version |
+| Service | Responsibility | Main technologies / data |
 |---|---|---|
-| Language | Java | 21 |
-| Framework | Spring Boot | 3.3.4 |
-| Database | PostgreSQL | 17 |
-| Auth | Keycloak | 25.0.0 |
-| Search | Elasticsearch | 8.19.8 |
-| Build | Maven | 3.9.9 |
-| Docs | SpringDoc OpenAPI | — |
-| Testing | JUnit, H2 (in-memory) | — |
-| Utilities | Lombok, Jackson, GeoIP2 | — |
+| `budget_service` | FastAPI budget-history endpoint and Kafka consumer for budget events. | FastAPI, aiokafka, Elasticsearch async client |
+| `car_rental_eda` | Consumes rental events and stores analytical data in Elasticsearch. | FastAPI, aiokafka, Elasticsearch, PostgreSQL |
+| `vehicule_ai/password_check` | Classifies password strength into weak / medium / strong categories. | FastAPI, pandas, NumPy, scikit-learn, joblib |
+| `vehicule_ai/repair_estimator` | Estimates repair task cost/time from ticket descriptions and maintenance records; persists estimates in Elasticsearch. | FastAPI, pandas, scikit-learn, Elasticsearch |
+| `vehicule_ai/suspicious` | Scores login context for suspicious-login detection. | FastAPI, NumPy, pandas, scikit-learn, joblib |
+| `vehicule_ai/vehicle_sender` | Uses a normalized vehicle catalogue and TF-IDF similarity to extract/rank vehicle matches, then publishes vehicle data to Kafka. | Python, TF-IDF, Kafka; Car Features and MSRP dataset |
+| `vehicule_ai/vehicule_suggest` | On-demand vehicle suggestions based on budget and vehicle preferences. | FastAPI, PostgreSQL, Kafka |
 
-### 🎨 Frontend — `vehicule-rent-frontend`
+### Dataset notes
 
-[![My Skills](https://skillicons.dev/icons?i=angular,ts,bootstrap,css,html,docker,npm,github)](https://skillicons.dev)
+- The repair estimator uses the public Kaggle *My Car's Maintenance Diary: Real Service Cost Data* dataset. The dataset is small, so its outputs are prototype estimates, not a substitute for inspection by a repair professional.
+- The vehicle sender uses a normalized subset of Kaggle's *Car Features and MSRP* dataset. Check the original dataset's licence and attribution requirements before redistribution.
+- Model predictions are estimates or review signals, not guarantees.
 
-| Category | Technology | Version |
-|---|---|---|
-| Framework | Angular | 21 |
-| Language | TypeScript | — |
-| UI | Angular Material + Bootstrap | 5 |
-| Auth | Keycloak.js | — |
-| State | RxJS | — |
-| Styling | CSS / SCSS | — |
-| Icons | Eva Icons, Lucide | — |
-| Testing | Jasmine, Karma | — |
+## 🏗️ System Architecture
 
----
+```mermaid
+flowchart TD
+  User[Admin / Supplier / Repairer / Client] --> UI[Angular 21 frontend]
+  UI --> Rental[car_rental Spring Boot API]
+  UI --> Account[account_service]
+  Rental --> PG[(PostgreSQL)]
+  Account --> Keycloak[Keycloak]
+  Rental <--> Kafka[(Kafka)]
+  Account <--> Kafka
+  Rental --> ES[(Elasticsearch)]
+  Budget[Budget FastAPI] <--> Kafka
+  EDA[Rental EDA FastAPI] <--> Kafka
+  EDA --> ES
 
-## 📦 Installation & Quick Start
+  subgraph AI[Python AI services]
+    Suggest[Vehicle Suggestion]
+    Sender[Vehicle Sender]
+    Repair[Repair Estimator]
+    Password[Password Check]
+    Suspicious[Suspicious Login]
+  end
+  Suggest --> PG
+  Suggest <--> Kafka
+  Sender --> Kafka
+  Repair --> ES
+```
+
+The repository contains independent services. The Compose stack does not start every application; several APIs and the Angular frontend must be started separately.
+
+## 🧩 Java Backend Services
+
+### `car_rental`
+Main Spring Boot rental application. Java 21 / Spring Boot 3.3.4 with Spring MVC, Spring Security, OAuth2 client/resource-server support, Spring Data JPA, PostgreSQL, Spring Kafka, Elasticsearch, Keycloak Admin Client, GeoIP2 and SpringDoc.
+
+### `account_service`
+Java 21 / Spring Boot 3.3.4 account-management service. Uses Spring Security, OAuth2 resource-server support, Keycloak Admin Client, Kafka and Elasticsearch.
+
+## 🎨 Angular Frontend
+
+The UI lives in `vad-front-app/` and uses:
+
+- Angular 21 and TypeScript 5.9
+- Angular Material / CDK and Bootstrap 5
+- Keycloak Angular and keycloak-js
+- RxJS
+- Chart.js and country flag icons
+
+Run it locally:
+
+```bash
+cd vad-front-app
+npm ci
+npm start
+```
+
+The Angular development server normally runs at [http://localhost:4200](http://localhost:4200).
+
+## 🗄️ Infrastructure & Ports
+
+The root `docker-compose.yml` defines:
+
+| Component | Host port / default | Role |
+|---|---:|---|
+| PostgreSQL 17 | configurable, default 5432 | Rental and Keycloak databases |
+| pgAdmin | configurable | PostgreSQL administration |
+| Elasticsearch 8.13 | configurable, default 9200 | Search, sessions and analytics |
+| Kibana | configurable, default 5601 | Elasticsearch visualization |
+| Keycloak 25 | configurable, default 8080 | Authentication and realm administration |
+| Zookeeper | configurable | Kafka coordination |
+| Kafka | host 9194; internal 9092 | Event streaming |
+| MongoDB 7 | configurable | Document persistence |
+| Mongo Express | configurable | MongoDB browser |
+| Vehicle suggestion AI | 8090 | On-demand recommendations |
+| Vehicle sender | 8091 | Catalogue matching / Kafka producer |
+| Repair estimator | 8092 | Repair estimate API |
+| Account service | 8101 | User/account API |
+
+The Compose file currently builds and starts the database/infrastructure plus selected AI services and `account_service`. It does **not** start the main `car_rental` Spring Boot API, Angular frontend, `budget_service`, `car_rental_eda`, `password_check` or `suspicious` service. Those must be run independently.
+
+## 🚀 Getting Started
 
 ### Prerequisites
 
-| Tool | Version | Required For |
-|---|---|---|
-| Java JDK | 21 | Backend |
-| Maven | 3.9.9 | Backend |
-| Node.js | v18.16.0+ | Frontend |
-| Angular CLI | v20.2.0+ | Frontend |
-| PostgreSQL | 17 | Backend |
-| Docker | Latest | Both (optional) |
-| Keycloak | 25.0.0 | Both |
+- Java 21 and Maven
+- Node.js and npm
+- Python 3.10+ (check each service's requirements)
+- Docker Desktop / Docker Engine with Compose
+- Keycloak, PostgreSQL, Kafka and Elasticsearch (Compose can provide these)
 
----
+### Configure Compose
 
-### 1️⃣ Clone the Repository
+The Compose file references a set of variables but the repository does not provide one root-level Compose `.env.example`. Create a local `.env` file with the variables referenced in `docker-compose.yml`, including PostgreSQL, Keycloak, Elasticsearch, Kibana, MongoDB, pgAdmin and exposed-port settings. Use unique local passwords and never commit the file.
+
+Start the available stack:
 
 ```bash
-git clone https://github.com/your-org/vehicule-rental.git
-cd vehicule-rental
+docker compose up --build -d
+docker compose ps
 ```
 
----
-
-### 2️⃣ Backend Setup — `vehicule-rental-backend`
-
-#### Environment Variables
-
-Create a `.env.properties` file in `vehicule-rental-backend/`:
-
-```env
-# Database
-DB_URL=jdbc:postgresql://localhost:5432/vehicule_rental
-DB_USER=your_username
-DB_PASSWORD=your_password
-
-# Keycloak
-KEYCLOAK_SERVER_URL=http://localhost:8080
-KEYCLOAK_REALM=vehicule-app
-KEYCLOAK_CLIENT_ID=vehicule-rental-client
-KEYCLOAK_CLIENT_SECRET=your_client_secret
-
-# Elasticsearch
-ELASTICSEARCH_HOST=http://localhost:9200
-
-# CORS
-ALLOWED_ORIGIN=http://localhost:4200
-```
-
-#### Run Locally
+### Run the main backend
 
 ```bash
-cd vehicule-rental-backend
-mvn clean install
-mvn spring-boot:run
-# API available at http://localhost:8090
-# Swagger UI at http://localhost:8090/swagger-ui.html
+cd car_rental
+./mvnw spring-boot:run
 ```
 
-#### Run with Docker
+Configure the database, Keycloak, Kafka and Elasticsearch values using `car_rental/.env.example` and the application's property configuration. The main backend is configured separately from the Compose-managed account service.
+
+### Run the account service
 
 ```bash
-cd vehicule-rental-backend
-docker-compose up --build
+cd account_service
+./mvnw spring-boot:run
 ```
 
----
+Review `account_service/.env.example` and the Compose environment before starting it outside Docker.
 
-### 3️⃣ Frontend Setup — `vehicule-rent-frontend`
+### Run Python APIs
 
-#### Environment Configuration
-
-Edit `src/environments/environment.ts`:
-
-```typescript
-export const environment = {
-  production: false,
-  apiUrl: 'http://localhost:8090/api',
-  keycloakConfig: {
-    url: 'http://localhost:8080/auth',
-    realm: 'vehicule-app',
-    clientId: 'frontend'
-  }
-};
-```
-
-#### Run Locally
+Use a separate virtual environment per service:
 
 ```bash
-cd vehicule-rent-frontend
-npm install
+cd budget_service
+python -m venv .venv
+# activate the environment
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8062
+```
+
+```bash
+cd car_rental_eda
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8063
+```
+
+For the AI services, follow each service's README and entry point:
+
+- `vehicule_ai/password_check`: `python main.py`
+- `vehicule_ai/repair_estimator`: `python app.py`
+- `vehicule_ai/suspicious`: use its service entry point and local configuration
+- `vehicule_ai/vehicle_sender`: `python app.py`
+- `vehicule_ai/vehicule_suggest`: `python main.py`
+
+### Run the frontend
+
+```bash
+cd vad-front-app
+npm ci
 npm start
-# App available at http://localhost:4200
 ```
 
-#### Run with Docker
+## ⚙️ Configuration & Security
 
-```bash
-cd vehicule-rent-frontend
-docker build -t vehicule-rent-frontend .
-docker run -p 4200:4200 vehicule-rent-frontend
+- Keep Keycloak client secrets, database passwords and Elasticsearch credentials outside Git.
+- Use HTTPS and secure Keycloak settings outside local development.
+- Restrict CORS to the deployed frontend origin.
+- Secure Kafka and Elasticsearch; local Compose defaults are for development.
+- Do not expose password-check or login-risk APIs as authentication authorities without additional controls and validation.
+- Protect user-session and GeoIP data as sensitive operational information.
+- Review model dataset licences and document training/evaluation assumptions.
+
+## 🧪 Testing & Quality
+
+- Java modules: `./mvnw test` or `./mvnw clean verify` within each Maven project.
+- Angular: `npm test` and `npm run build` inside `vad-front-app`.
+- Python: install each service's requirements and run its own tests/health checks.
+- Validate Kafka event contracts with the broker and Elasticsearch before relying on analytics consumers.
+
+## 📁 Repository Structure
+
+```text
+vehicule-rental-application/
+├── car_rental/                 # Main Spring Boot rental API
+├── account_service/            # Keycloak/account management
+├── budget_service/             # Python budget history + Kafka
+├── car_rental_eda/             # Python event-driven analytics
+├── car_rental_db/              # SQL schema and seed data
+├── vad-front-app/              # Angular frontend
+├── vehicule_ai/
+│   ├── password_check/
+│   ├── repair_estimator/
+│   ├── suspicious/
+│   ├── vehicle_sender/
+│   └── vehicule_suggest/
+├── diagrams/
+└── docker-compose.yml
 ```
-
----
-
-### 4️⃣ Run Full Stack with Docker Compose
-
-To spin up the entire system (backend + frontend + database + Keycloak + Elasticsearch):
-
-```bash
-docker-compose up --build
-```
-
-| Service | URL |
-|---|---|
-| Frontend | http://localhost:4200 |
-| Backend API | http://localhost:8090 |
-| Swagger UI | http://localhost:8090/swagger-ui.html |
-| Keycloak | http://localhost:8080 |
-| Elasticsearch | http://localhost:9200 |
-
----
-
-## 🔧 Configuration
-
-### Keycloak Setup
-
-1. **Create a Realm** named `vehicule-app`
-2. **Create a Client** named `vehicule-rental-client`:
-   - Protocol: `openid-connect`
-   - Standard Flow Enabled: `true`
-   - Direct Access Grants Enabled: `true`
-   - Valid Redirect URIs: `http://localhost:8090/*`
-   - Web Origins: `http://localhost:4200`
-3. **Create Roles**: `ADMIN`, `SUPPLIER`, `REPAIR`, `CLIENT`
-
-### Elasticsearch Setup
-
-```bash
-curl -X PUT "http://localhost:9200/user_login_sessions" \
-  -H 'Content-Type: application/json' \
-  -d @vehicule-rental-backend/elastisearch/create_index.txt
-```
-
-### Environment Variables Reference
-
-| Variable | Description | Example |
-|---|---|---|
-| `DB_URL` | Database connection URL | `jdbc:postgresql://localhost:5432/vehicule_rental` |
-| `DB_USER` | Database username | `postgres` |
-| `DB_PASSWORD` | Database password | `securePassword` |
-| `KEYCLOAK_SERVER_URL` | Keycloak server URL | `http://localhost:8080` |
-| `KEYCLOAK_REALM` | Keycloak realm name | `vehicule-app` |
-| `KEYCLOAK_CLIENT_ID` | Keycloak client ID | `vehicule-rental-client` |
-| `KEYCLOAK_CLIENT_SECRET` | Keycloak client secret | `your_secret` |
-| `ELASTICSEARCH_HOST` | Elasticsearch host URL | `http://localhost:9200` |
-| `ALLOWED_ORIGIN` | Allowed CORS origins | `http://localhost:4200` |
-
----
 
 ## 🤝 Contributing
 
-We welcome contributions from the community!
+1. Create a branch scoped to the service being changed.
+2. Keep API contracts and Kafka event schemas documented.
+3. Isolate Python dependencies and model artifacts by service.
+4. Add tests for authorization, business rules and data access.
+5. Update Compose configuration and this README when ports or dependencies change.
 
-### Workflow
+---
 
-```bash
-# 1. Fork the repository
-# 2. Create your feature branch
-git checkout -b feature/your-feature-name
-
-# 3. Commit your changes
-git commit -m 'feat: add some feature'
-
-# 4. Push to your branch
-git push origin feature/your-feature-name
-
-# 5. Open a Pull Request
-```
-
-### Code Style Guidelines
-
-**Backend:**
-- Follow the **Google Java Style Guide**
-- Use **Lombok** annotations to reduce boilerplate
-- Write **unit tests** with JUnit for all new features
-- Use **SLF4J** for consistent logging
-
-**Frontend:**
-- Follow the **Angular Style Guide**
-- Use **TypeScript best practices** for type safety
-- Keep components focused and single-responsibility
-- Write tests with **Jasmine / Karma**
-
-### Pull Request Process
-
-1. ✅ All existing tests pass (`mvn test` / `npm test`)
-2. ✅ New tests written for new features
-3. ✅ Code follows the project style guidelines
-4. ✅ Clear and descriptive PR description
-5. ✅ Documentation updated if needed
-
-
-## 🚀 Get Started
-
-1. ⭐ **Star this repository** to show your support
-2. 🍴 **Fork the repository** to start contributing
-3. 🐛 **Open an issue** for bugs or feature requests
-4. 📥 **Submit a Pull Request** to share your improvements
-
-Thank you for your interest in the Vehicule Rental Management System. Together, we can build a robust and scalable solution for vehicule rental businesses worldwide. 🚗💨
-
-## 🏛️ Architecture
-
-The Vehicule Rental Management System is a microservices-based application. The following are the main services that make up the system:
-
-*   **`car_rental`**: The main backend service, responsible for managing vehicule rentals, repairs, subscriptions, and user roles. This service is the core of the application and provides the main API for the frontend.
-*   **`account_service`**: This service is responsible for managing user accounts, including registration, login, and profile updates. It integrates with Keycloak for authentication and authorization.
-*   **`budget_service`**: This service is responsible for tracking and managing user budgets. It provides an API for retrieving budget history and consumes Kafka events to update budget information. The data is stored in Elasticsearch for analysis.
-*   **`car_rental_eda`**: This service is responsible for performing event-driven analysis of the car rental data. It consumes Kafka events and stores the data in Elasticsearch for analysis. This service is used to generate reports and dashboards.
-
-The services communicate with each other using a combination of REST APIs and Kafka messaging. The following diagram illustrates the high-level architecture of the system:
-
-```
-+-----------------+      +------------------+      +-----------------+
-| Frontend        |----->| car_rental       |<---->| account_service |
-+-----------------+      +------------------+      +-----------------+
-                         |
-                         |
-                         v
-+-----------------+      +------------------+      +-----------------+
-| budget_service  |<---->| car_rental_eda   |<---->| Kafka           |
-+-----------------+      +------------------+      +-----------------+
-                         |
-                         |
-                         v
-+-----------------+
-| Elasticsearch   |
-+-----------------+
-```
+**A modular vehicle rental ecosystem connecting operational workflows, identity, event analytics and machine-learning services.**
