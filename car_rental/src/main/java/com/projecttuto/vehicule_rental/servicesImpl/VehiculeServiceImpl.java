@@ -10,6 +10,8 @@ import com.projecttuto.vehicule_rental.repositories.VehiculeRepository;
 import com.projecttuto.vehicule_rental.services.VehiculeService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -21,6 +23,7 @@ public class VehiculeServiceImpl implements VehiculeService {
     private final SupplierRepository supplierRepository;
 
     @Override
+    @CacheEvict(cacheNames = "vehicles", allEntries = true)
     public VehiculeDTO addVehicule(VehiculeDTO vehiculeDTO) {
 
         Vehicule vehicule = createVehicule(vehiculeDTO);
@@ -33,6 +36,7 @@ public class VehiculeServiceImpl implements VehiculeService {
     }
 
     @Override
+    @Cacheable(cacheNames = "vehicles", key = "#id")
     public VehiculeDTO getVehiculeById(Long id) {
 
         Vehicule vehicule = findVehiculeById(id);
@@ -41,6 +45,7 @@ public class VehiculeServiceImpl implements VehiculeService {
     }
 
     @Override
+    @CacheEvict(cacheNames = "vehicles", allEntries = true)
     public void updateVehicule(
             VehiculeUpdate vehiculeUpdate,
             Long id) {
