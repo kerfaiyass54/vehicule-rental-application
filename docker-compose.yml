@@ -27,6 +27,21 @@ services:
 
 
   # =========================================================
+  # Redis cache (10-minute application TTL, Redis LRU memory eviction)
+  # =========================================================
+  vehicule-redis:
+    image: redis:7-alpine
+    container_name: vr-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - vr_redis_data:/data
+    networks:
+      - vr-network
+
+  # =========================================================
   # PgAdmin
   # =========================================================
   # =========================================================
@@ -313,6 +328,9 @@ volumes:
 
   vr_elasticsearch_data:
     name: vr-elasticsearch-data-new
+
+  vr_redis_data:
+    name: vr-redis-data-new
 
 
 # =========================================================
